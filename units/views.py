@@ -1,11 +1,13 @@
 from django.shortcuts import get_object_or_404, render
-from django.db import IntegrityError,ProtectedError
+from django.db import IntegrityError
+from django.db.models import ProtectedError
 from rest_framework.views import APIView
 from rest_framework import status
 from rest_framework.response import Response
 from .models import Enrollment, CourseMaterial ,Units
 from django.db import IntegrityError
-from accounts.permissions import IsStudent, IsLecturerOrAdmin,IsAuthenticated
+from accounts.permissions import IsStudent, IsLecturerOrAdmin
+
 from .serializers import CourseMaterialSerializer,UnitSerializer
 
 
@@ -47,7 +49,7 @@ class UnEnrollCourseView(APIView):
 
 
 class CreateUnit(APIView):
-    permission_classes = [ IsLecturerOrAdmin]
+    permission_classes = [IsLecturerOrAdmin]
 
     def post(self, request):
         serializer = UnitSerializer(data=request.data)
@@ -80,7 +82,7 @@ class UpdateDeleteUnitView(APIView):
         try:
             unit.delete()
             return Response({'message':'unit deleted successfully'},status=status.HTTP_204_NO_CONTENT),
-        except ProtectedError :
+        except ProtectedError:
             return Response({'error':'Cannot delete a unit with an associated profile'},status=status.HTTP_409_CONFLICT)  
 
        

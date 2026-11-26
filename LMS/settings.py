@@ -45,7 +45,8 @@ INSTALLED_APPS = [
     'units',
     'assesments',
     'course',
-    'academics'
+    'academics',
+    'results'
    
     
 
