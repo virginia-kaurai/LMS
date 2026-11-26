@@ -1,13 +1,18 @@
 from django.shortcuts import render
-
+from django.db import  IntegrityError
+from .models import User
 from rest_framework.views import APIView
 from rest_framework.permissions import IsAuthenticated
+from .permissions import IsAdmin
 from rest_framework import status
 from rest_framework.response import Response
-from .serializers import UserSerializer
-from django.contrib.auth import authenticate
+from .serializers import UserSerializer,UserCreateSerailizer
+from django.contrib.auth import authenticate, get_user_model
 from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.authentication import JWTAuthentication
+from django.shortcuts import get_object_or_404
+from django.contrib.auth import get_user_model
+from django.db.models import ProtectedError
 
 
 class RegisterView(APIView):
@@ -73,7 +78,7 @@ class UserDetailView(APIView):
     def get(self, request):
         user = request.user
         
-        # Base user data
+       
         data = {
             "id": user.id,
             "login_id": getattr(user, 'login_id', getattr(user, 'username', '')), 
@@ -116,3 +121,51 @@ class UserDetailView(APIView):
                 
        
         return Response(data, status=status.HTTP_200_OK)
+
+
+
+
+
+class AdminCreateUserBase(APIView):
+    permission_classes=[IsAuthenticated]
+    role =None
+
+    def post(self,request):
+        serializer =UserCreateSerailizer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        try:
+            serializer.save(role=self.role)
+        except IntegrityError:
+            return Response({"error": "User with this login_id already exists."}, status=status.HTTP_400_BAD_REQUEST)    
+            return Response(serializer.data,status=status.HTTP_201_CREATED)
+
+
+class AdminCreateStudentView(AdminCreateUserBase):
+    role = "STUDENT"
+
+
+class AdminCreateLetcturerView(AdminCreateUserBase):
+    role = "LECTURER"
+
+
+class AdminDeleteUserView(APIView):
+    permission_classes = [IsAuthenticated, IsAdmin]
+
+    def delete(self, request, pk):
+        user = get_object_or_404(User, pk=pk, role__in=["lecturer", "student"])
+
+        try:
+            user.delete()
+        except ProtectedError:
+            return Response(
+                {"error": "Cannot delete a user with an associated profile"},
+                status=status.HTTP_409_CONFLICT,
+            )
+
+        return Response({"message": "User deleted successfully"}, status=status.HTTP_200_OK)
+
+class AdminDeleteStudentView(AdminDeleteUserView):
+    role = "STUDENT"
+
+class AdminDeleteLecturerView(AdminDeleteUserView):
+    role = "LECTURER"    

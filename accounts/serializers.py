@@ -1,4 +1,5 @@
 from rest_framework import serializers
+from django.contrib.auth.password_validation import validate_password
 from .models import User
 import re
 
@@ -51,3 +52,15 @@ class UserSerializer(serializers.ModelSerializer):
         )
         
         return user
+    
+
+
+class UserCreateSerailizer(serializers.ModelSerializer):
+    password = serializers.CharField(write_only=True, validators=[validate_password])
+    class Meta:
+        model = User
+        fields = ['first_name', 'last_name', 'login_id','email', 'password']
+
+
+    def create(self,validated_data):
+        return User.objects.create_user(**validated_data)
