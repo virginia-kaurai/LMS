@@ -1,10 +1,12 @@
-from django.shortcuts import render
+from django.shortcuts import get_object_or_404, render
+from django.db import IntegrityError,ProtectedError
 from rest_framework.views import APIView
 from rest_framework import status
 from rest_framework.response import Response
 from .models import Enrollment, CourseMaterial ,Units
 from django.db import IntegrityError
-from accounts.permissions import IsStudent, IsLecturerOrAdmin
+from accounts.permissions import IsStudent, IsLecturerOrAdmin,IsAuthenticated
+from .serializers import CourseMaterialSerializer,UnitSerializer
 
 
 class EnrollCourseView(APIView):
@@ -42,3 +44,43 @@ class UnEnrollCourseView(APIView):
             return Response({'message': f"Unenrolled from {course_code} successfully"}, status=status.HTTP_200_OK)
         else:
             return Response({'error': 'You are not enrolled in this course'}, status=status.HTTP_400_BAD_REQUEST)
+
+
+class CreateUnit(APIView):
+    permission_classes = [ IsLecturerOrAdmin]
+
+    def post(self, request):
+        serializer = UnitSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        try:
+            serializer.save()
+        except IntegrityError:
+            return Response(
+                {"error": "A unit with this code already exists"},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        return Response(
+            {"message": "Unit created successfully"},
+            status=status.HTTP_201_CREATED,
+        )
+
+class UpdateDeleteUnitView(APIView):
+
+
+
+
+
+
+
+
+    def delete(self,request,pk):
+        unit=get_object_or_404(Units,pk=pk) 
+        try:
+            unit.delete()
+            return Response({'message':'unit deleted successfully'},status=status.HTTP_204_NO_CONTENT),
+        except ProtectedError :
+            return Response({'error':'Cannot delete a unit with an associated profile'},status=status.HTTP_409_CONFLICT)  
+
+       
