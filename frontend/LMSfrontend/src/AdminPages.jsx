@@ -55,10 +55,10 @@ export function Students() {
     const fetchData = async () => {
       try {
         const [departmentRes, programmeRes] = await Promise.all([
-          axios.get(`${API}/api/departments/`, {
+          axios.get(`${API}/academics/departmentslist/`, {
             withCredentials: true
           }),
-          axios.get(`${API}/api/programmes/`, {
+          axios.get(`${API}/academics/programmelist/`, {
             withCredentials: true
           })
         ]);
@@ -360,7 +360,7 @@ export function Students() {
     const fetchDepartments = async () => {
       try {
         const response = await axios.get(
-          `${API}/api/departments/`,
+          `${API}/academics/departments/`,
           {
             withCredentials: true
           }

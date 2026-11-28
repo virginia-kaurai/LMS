@@ -5,7 +5,8 @@ from rest_framework.permissions import IsAdminUser
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from .models import Programme, PromotionHistory, Student
+from .models import Programme, PromotionHistory, Student,Programme,Department
+from .serializers import DepartmentSerializer,ProgrammeSerializer
 
 
 def next_programme_for(current):
@@ -174,5 +175,13 @@ class ExecutePromotionView(APIView):
         Response({"error": "Profile type not recognized"}, status=status.HTTP_400_BAD_REQUEST)
 
 
+class DepartmentListView(APIView):
+    def get (self,request):
+        departments=Department.objects.all()
+        serializer=DepartmentSerializer(departments,many=True)
+
+        return Response(serializer.data,status=status.HTTP_200_OK)
         
-                    
+
+
+       
