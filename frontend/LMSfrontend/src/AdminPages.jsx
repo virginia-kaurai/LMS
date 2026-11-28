@@ -114,7 +114,7 @@ export function Students() {
 
     try {
       await axios.post(
-        `${API}/api/admin/students/`,
+        `${API}/admin/create/student/`,
         formData,
         {
           withCredentials: true
@@ -360,7 +360,7 @@ export function Students() {
     const fetchDepartments = async () => {
       try {
         const response = await axios.get(
-          `${API}/academics/departments/`,
+          `${API}/academics/departmentslist/`,
           {
             withCredentials: true
           }
@@ -398,7 +398,7 @@ export function Students() {
 
     try {
       await axios.post(
-        `${API}/api/admin/lecturers/`,
+        `${API}/admin/create/lecturers/`,
         formData,
         {
           withCredentials: true
