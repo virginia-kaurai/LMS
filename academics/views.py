@@ -4,6 +4,10 @@ from rest_framework import status
 from rest_framework.permissions import IsAdminUser
 from rest_framework.response import Response
 from rest_framework.views import APIView
+from django.db.models import ProtectedError
+from rest_framework import status
+from django.shortcuts import get_object_or_404
+
 
 from .models import Programme, PromotionHistory, Student,Programme,Department
 from .serializers import DepartmentSerializer,ProgrammeSerializer
@@ -184,4 +188,31 @@ class DepartmentListView(APIView):
         
 
 
-       
+    
+
+class CreateProgrammeView(APIView):
+    permission_class = IsAdminUser
+
+    def post(self, request):
+        serializer = ProgrammeSerializer(data=request.data)
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data, status=status.HTTP_201_CREATED)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+    
+class DeleteProgrammeView(APIView):
+    def delete(self, request, pk):
+        programme = get_object_or_404(Programme, pk=pk)
+
+        try:
+            programme.delete()
+        except ProtectedError:
+            return Response(
+                {"error": "Cannot delete a programme that has students or other records linked to it."},
+                status=status.HTTP_409_CONFLICT,
+            )
+
+        return Response(
+            {"message": "Programme deleted successfully"},
+            status=status.HTTP_200_OK,
+        )
