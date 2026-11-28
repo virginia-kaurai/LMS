@@ -1,5 +1,11 @@
 import { Stat, Table, Title } from './ui'
 
+import { useEffect, useState } from "react";
+import axios from "axios";
+import { Link, useNavigate } from "react-router-dom";
+
+const API = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000";
+
 const input = 'mt-1 w-full rounded-md border border-navy/20 px-3 py-2 focus:border-gold focus:outline-none focus:ring-2 focus:ring-gold/40'
 const button = 'rounded-md bg-gold px-5 py-2 font-semibold text-navy hover:brightness-95'
 
@@ -17,9 +23,302 @@ export function Dashboard() {
   )
 }
 
+
+    
+         
+
+
+
 export function Students() {
+  const navigate = useNavigate();
+
+  const [departments, setDepartments] = useState([]);
+  const [programmes, setProgrammes] = useState([]);
+
+  const [formData, setFormData] = useState({
+    first_name: "",
+    last_name: "",
+    email: "",
+    admission_number: "",
+    department: "",
+    programme: "",
+    current_year: "",
+    admission_year: "",
+    password: ""
+  });
+
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+
+  // Fetch departments and programmes from Django
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const [departmentRes, programmeRes] = await Promise.all([
+          axios.get(`${API}/api/departments/`, {
+            withCredentials: true
+          }),
+          axios.get(`${API}/api/programmes/`, {
+            withCredentials: true
+          })
+        ]);
+
+        setDepartments(
+          departmentRes.data.results || departmentRes.data
+        );
+
+        setProgrammes(
+          programmeRes.data.results || programmeRes.data
+        );
+
+      } catch (err) {
+        console.error(err);
+        setError("Could not load departments and programmes.");
+      }
+    };
+
+    fetchData();
+  }, []);
+
+  // Handle changes in form inputs
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+
+    setFormData((prev) => ({
+      ...prev,
+      [name]: value
+    }));
+
+    // Clear programme when department changes
+    if (name === "department") {
+      setFormData((prev) => ({
+        ...prev,
+        department: value,
+        programme: ""
+      }));
+    }
+  };
+
+  // Show only programmes belonging to selected department
+  const filteredProgrammes = programmes.filter(
+    (programme) =>
+      String(programme.department) === String(formData.department)
+  );
+
+  // Submit student details to Django
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+
+    setError("");
+    setLoading(true);
+
+    try {
+      await axios.post(
+        `${API}/api/admin/students/`,
+        formData,
+        {
+          withCredentials: true
+        }
+      );
+
+      alert("Student added successfully!");
+      navigate("/admin/students");
+
+    } catch (err) {
+      console.error(err);
+
+      const errorData = err.response?.data;
+
+      setError(
+        typeof errorData === "string"
+          ? errorData
+          : errorData
+            ? JSON.stringify(errorData)
+            : "Failed to add student. Please try again."
+      );
+
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const inputStyle =
+    "w-full border border-gray-300 rounded-md px-3 py-2 outline-none focus:border-[#C99D4E]";
+
+  const labelStyle = "block text-sm font-medium text-gray-700 mb-1";
+
   return (
     <>
+      <div className="min-h-screen bg-gray-100 p-6">
+
+        <div className="max-w-3xl mx-auto bg-white rounded-lg shadow-sm p-6">
+
+          <Link
+            to="/admin/students"
+            className="text-sm text-gray-600 hover:text-[#AF5B66]"
+          >
+            ← Back to Students
+          </Link>
+
+          <h2 className="text-2xl font-semibold text-[#3E1E1E] mt-4 mb-6">
+            Add Student
+          </h2>
+
+          {error && (
+            <div className="bg-red-100 text-red-700 p-3 rounded-md mb-4 text-sm">
+              {error}
+            </div>
+          )}
+
+          <form onSubmit={handleSubmit} className="space-y-4">
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+              <div>
+                <label className={labelStyle}>First Name</label>
+                <input
+                  type="text"
+                  name="first_name"
+                  value={formData.first_name}
+                  onChange={handleChange}
+                  className={inputStyle}
+                  required
+                />
+              </div>
+
+              <div>
+                <label className={labelStyle}>Last Name</label>
+                <input
+                  type="text"
+                  name="last_name"
+                  value={formData.last_name}
+                  onChange={handleChange}
+                  className={inputStyle}
+                  required
+                />
+              </div>
+
+              <div>
+                <label className={labelStyle}>Email</label>
+                <input
+                  type="email"
+                  name="email"
+                  value={formData.email}
+                  onChange={handleChange}
+                  className={inputStyle}
+                  required
+                />
+              </div>
+
+              <div>
+                <label className={labelStyle}>Admission Number</label>
+                <input
+                  type="text"
+                  name="admission_number"
+                  value={formData.admission_number}
+                  onChange={handleChange}
+                  className={inputStyle}
+                  required
+                />
+              </div>
+
+              <div>
+                <label className={labelStyle}>Department</label>
+                <select
+                  name="department"
+                  value={formData.department}
+                  onChange={handleChange}
+                  className={inputStyle}
+                  required
+                >
+                  <option value="">Select Department</option>
+
+                  {departments.map((department) => (
+                    <option key={department.id} value={department.id}>
+                      {department.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label className={labelStyle}>Programme</label>
+                <select
+                  name="programme"
+                  value={formData.programme}
+                  onChange={handleChange}
+                  className={inputStyle}
+                  required
+                  disabled={!formData.department}
+                >
+                  <option value="">Select Programme</option>
+
+                  {filteredProgrammes.map((programme) => (
+                    <option key={programme.id} value={programme.id}>
+                      {programme.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label className={labelStyle}>Current Year</label>
+                <select
+                  name="current_year"
+                  value={formData.current_year}
+                  onChange={handleChange}
+                  className={inputStyle}
+                  required
+                >
+                  <option value="">Select Year</option>
+                  <option value="1">Year 1</option>
+                  <option value="2">Year 2</option>
+                  <option value="3">Year 3</option>
+                  <option value="4">Year 4</option>
+                  <option value="5">Year 5</option>
+                </select>
+              </div>
+
+              <div>
+                <label className={labelStyle}>Admission Year</label>
+                <input
+                  type="number"
+                  name="admission_year"
+                  value={formData.admission_year}
+                  onChange={handleChange}
+                  className={inputStyle}
+                  placeholder="e.g. 2026"
+                  required
+                />
+              </div>
+
+              <div className="md:col-span-2">
+                <label className={labelStyle}>Temporary Password</label>
+                <input
+                  type="password"
+                  name="password"
+                  value={formData.password}
+                  onChange={handleChange}
+                  className={inputStyle}
+                  required
+                />
+              </div>
+
+            </div>
+
+            <button
+              type="submit"
+              disabled={loading}
+              className="bg-[#3E1E1E] text-white px-6 py-2 rounded-md hover:bg-[#AF5B66] disabled:opacity-50"
+            >
+              {loading ? "Adding Student..." : "Add Student"}
+            </button>
+
+          </form>
+        </div>
+
+      </div>
+
       <Title sub="All enrolled students">Students</Title>
       <Table
         columns={['Adm. no.', 'Name', 'Class', 'Status']}
@@ -31,25 +330,227 @@ export function Students() {
         ]}
       />
     </>
-  )
+  );
 }
 
-export function Teachers() {
+
+
+
+
+
+ export function Teachers() {
+  const navigate = useNavigate();
+
+  const [departments, setDepartments] = useState([]);
+
+  const [formData, setFormData] = useState({
+    first_name: "",
+    last_name: "",
+    email: "",
+    staff_number: "",
+    department: "",
+    password: ""
+  });
+
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+
+  // Fetch departments from Django
+  useEffect(() => {
+    const fetchDepartments = async () => {
+      try {
+        const response = await axios.get(
+          `${API}/api/departments/`,
+          {
+            withCredentials: true
+          }
+        );
+
+        setDepartments(
+          response.data.results || response.data
+        );
+
+      } catch (err) {
+        console.error(err);
+        setError("Could not load departments.");
+      }
+    };
+
+    fetchDepartments();
+  }, []);
+
+  // Handle input changes
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+
+    setFormData((prev) => ({
+      ...prev,
+      [name]: value
+    }));
+  };
+
+  // Submit lecturer details to Django
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+
+    setError("");
+    setLoading(true);
+
+    try {
+      await axios.post(
+        `${API}/api/admin/lecturers/`,
+        formData,
+        {
+          withCredentials: true
+        }
+      );
+
+      alert("Lecturer added successfully!");
+      navigate("/admin/lecturers");
+
+    } catch (err) {
+      console.error(err);
+
+      const errorData = err.response?.data;
+
+      setError(
+        typeof errorData === "string"
+          ? errorData
+          : errorData
+            ? JSON.stringify(errorData)
+            : "Failed to add lecturer. Please try again."
+      );
+
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const inputStyle =
+    "w-full border border-gray-300 rounded-md px-3 py-2 outline-none focus:border-[#C99D4E]";
+
+  const labelStyle = "block text-sm font-medium text-gray-700 mb-1";
+
   return (
-    <>
-      <Title sub="Staff and the subjects they teach">Teachers</Title>
-      <Table
-        columns={['ID', 'Name', 'Subject', 'Status']}
-        rows={[
-          ['T01', 'Faith Achieng', 'Mathematics', 'Active'],
-          ['T02', 'Peter Kiprono', 'Chemistry', 'Active'],
-          ['T03', 'Lucy Nyaboke', 'English', 'On leave'],
-          ['T04', 'John Mutua', 'Kiswahili', 'Active'],
-        ]}
-      />
-    </>
-  )
+    <div className="min-h-screen bg-gray-100 p-6">
+      <div className="max-w-3xl mx-auto bg-white rounded-lg shadow-sm p-6">
+
+        <Link
+          to="/admin/lecturers"
+          className="text-sm text-gray-600 hover:text-[#AF5B66]"
+        >
+          ← Back to Lecturers
+        </Link>
+
+        <h2 className="text-2xl font-semibold text-[#3E1E1E] mt-4 mb-6">
+          Add Lecturer
+        </h2>
+
+        {error && (
+          <div className="bg-red-100 text-red-700 p-3 rounded-md mb-4 text-sm">
+            {error}
+          </div>
+        )}
+
+        <form onSubmit={handleSubmit} className="space-y-4">
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+            <div>
+              <label className={labelStyle}>First Name</label>
+              <input
+                type="text"
+                name="first_name"
+                value={formData.first_name}
+                onChange={handleChange}
+                className={inputStyle}
+                required
+              />
+            </div>
+
+            <div>
+              <label className={labelStyle}>Last Name</label>
+              <input
+                type="text"
+                name="last_name"
+                value={formData.last_name}
+                onChange={handleChange}
+                className={inputStyle}
+                required
+              />
+            </div>
+
+            <div>
+              <label className={labelStyle}>Email</label>
+              <input
+                type="email"
+                name="email"
+                value={formData.email}
+                onChange={handleChange}
+                className={inputStyle}
+                required
+              />
+            </div>
+
+            <div>
+              <label className={labelStyle}>Staff Number</label>
+              <input
+                type="text"
+                name="staff_number"
+                value={formData.staff_number}
+                onChange={handleChange}
+                className={inputStyle}
+                required
+              />
+            </div>
+
+            <div>
+              <label className={labelStyle}>Department</label>
+              <select
+                name="department"
+                value={formData.department}
+                onChange={handleChange}
+                className={inputStyle}
+                required
+              >
+                <option value="">Select Department</option>
+
+                {departments.map((department) => (
+                  <option key={department.id} value={department.id}>
+                    {department.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label className={labelStyle}>Temporary Password</label>
+              <input
+                type="password"
+                name="password"
+                value={formData.password}
+                onChange={handleChange}
+                className={inputStyle}
+                required
+              />
+            </div>
+
+          </div>
+
+          <button
+            type="submit"
+            disabled={loading}
+            className="bg-[#3E1E1E] text-white px-6 py-2 rounded-md hover:bg-[#AF5B66] disabled:opacity-50"
+          >
+            {loading ? "Adding Lecturer..." : "Add Lecturer"}
+          </button>
+
+        </form>
+      </div>
+    </div>
+  );
 }
+
 
 export function Classes() {
   return (
@@ -161,10 +662,9 @@ export function Settings() {
   )
 }
 
-import { useEffect, useState } from "react";
-import axios from "axios";
 
-const API = "http://127.0.0.1:8000/academics"; // your Django URL
+
+const API2 = "http://127.0.0.1:8000/academics"; // your Django URL
 
 export function Promotion() {
   const [programmes, setProgrammes] = useState([]);
@@ -194,7 +694,7 @@ export function Promotion() {
     setMessage("");
     try {
       const res = await axios.post(
-        `${API}/promotion/preview/`,
+        `${API2}/promotion/preview/`,
         { academic_year: year, programme: programmeId },
         config
       );
@@ -209,7 +709,7 @@ export function Promotion() {
 
     try {
       const res = await axios.post(
-        `${API}/promotion/execute/`,
+        `${API2}/promotion/execute/`,
         { academic_year: year, programme: programmeId },
         config
       );
