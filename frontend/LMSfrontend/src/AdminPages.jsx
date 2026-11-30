@@ -10,6 +10,70 @@ const input = 'mt-1 w-full rounded-md border border-navy/20 px-3 py-2 focus:bord
 const button = 'rounded-md bg-gold px-5 py-2 font-semibold text-navy hover:brightness-95'
 
 export function Dashboard() {
+
+  const [success, setSuccess] = useState('');
+  const [department,setDepartment]=useState([])
+  const[formData,setformData]=useState({
+
+    department:"",
+    name:"",
+    code:"",
+    order:0,
+    passmark:0
+  })
+
+
+const handleChange = (e) => {
+    setformData({
+        ...formData,
+        [e.target.name]: e.target.value
+    });
+};
+
+
+const fetchDepartments = async (e) =>{
+
+  try{
+  const response = await axios.get(`${API}/academics/departmentslist/`,
+
+  );
+
+  setDepartment(response.data);
+  }catch(error){
+    console.log(error);
+  }
+};
+
+useEffect(() => {
+  fetchDepartments();
+},[]);
+
+
+
+const handleSubmit = async (e) => {
+ 
+  e.preventDefault();
+   setSuccess('');
+
+  try{
+    await axios.post(`${API}/academics/admin/create/programme/`,
+      formData
+    );
+
+    setSuccess("Programme added successfully!");
+    setformData({
+      department:"",
+    name:"",
+    code:"",
+    order:0,
+    passmark:0
+    });
+
+  }
+  catch(error){
+    console.log(error)
+  }
+}
   return (
     <>
       <Title sub="Overview of the school">Dashboard</Title>
@@ -19,6 +83,105 @@ export function Dashboard() {
         <Stat label="Classes" value="14" />
         <Stat label="Fees collected" value="78%" />
       </div>
+
+      <h1>adding a new programme </h1>
+
+
+  {success && (
+    <div className="bg-green-100 text-green-700 p-3 rounded-lg mb-4">
+        {success}
+    </div>
+)}    
+<form onSubmit={handleSubmit} className="bg-white p-6 rounded-lg shadow-md space-y-4">
+
+    <h2 className="text-xl font-semibold text-gray-800">
+        Add Programme
+    </h2>
+
+    {/* Programme name */}
+    <div>
+        <label className="block text-sm font-medium text-gray-700 mb-1">
+            Programme Name
+        </label>
+
+        <input
+            type="text"
+            name="name"
+            value={formData.name}
+            onChange={handleChange}
+            placeholder="Computer Science"
+            className="w-full border border-gray-300 rounded-lg p-3 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            required
+        />
+    </div>
+
+    {/* Programme code */}
+    <div>
+        <label className="block text-sm font-medium text-gray-700 mb-1">
+            Programme Code
+        </label>
+
+        <input
+            type="text"
+            name="code"
+            value={formData.code}
+            onChange={handleChange}
+            placeholder="BCS001"
+            className="w-full border border-gray-300 rounded-lg p-3 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            required
+        />
+    </div>
+
+    {/* Programme passmark */}
+    <div>
+        <label className="block text-sm font-medium text-gray-700 mb-1">
+            Programme Passmark
+        </label>
+
+        <input
+            type="number"
+            name="passmark"
+            value={formData.passmark}
+            onChange={handleChange}
+            placeholder="50"
+            className="w-full border border-gray-300 rounded-lg p-3 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            required
+        />
+    </div>
+
+    {/* Department dropdown */}
+    <div>
+        <label className="block text-sm font-medium text-gray-700 mb-1">
+            Department
+        </label>
+
+        <select
+            name="department"
+            value={formData.department}
+            onChange={handleChange}
+            className="w-full border border-gray-300 rounded-lg p-3 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+            required
+        >
+            <option value="">Select Department</option>
+
+            {department.map((department) => (
+                <option key={department.id} value={department.id}>
+                    {department.name}
+                </option>
+            ))}
+
+        </select>
+    </div>
+
+    <button
+        type="submit"
+        className="w-full bg-blue-600 text-white py-3 rounded-lg hover:bg-blue-700 transition font-medium"
+    >
+        Add Programme
+    </button>
+
+</form>
+
     </>
   )
 }

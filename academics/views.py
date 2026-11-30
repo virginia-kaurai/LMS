@@ -216,3 +216,14 @@ class DeleteProgrammeView(APIView):
             {"message": "Programme deleted successfully"},
             status=status.HTTP_200_OK,
         )
+
+
+class ProgrammesView(APIView):
+
+    def get(self, request):
+
+        programmes = Programme.objects.all()
+
+        serializer = ProgrammeSerializer(programmes, many=True)
+
+        return Response(serializer.data, status=status.HTTP_200_OK)
