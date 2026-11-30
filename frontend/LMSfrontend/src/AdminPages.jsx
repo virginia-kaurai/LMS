@@ -194,7 +194,7 @@ const handleSubmit = async (e) => {
 
 export function Students() {
   const navigate = useNavigate();
-
+  const[success,setSuccess]=useState('');
   const [departments, setDepartments] = useState([]);
   const [programmes, setProgrammes] = useState([]);
 
@@ -218,6 +218,7 @@ export function Students() {
     const fetchData = async () => {
       try {
         const [departmentRes, programmeRes] = await Promise.all([
+          
           axios.get(`${API}/academics/departmentslist/`, {
             withCredentials: true
           }),
@@ -225,7 +226,7 @@ export function Students() {
             withCredentials: true
           })
         ]);
-
+         console.log("programmes:", programmeRes.data); 
         setDepartments(
           departmentRes.data.results || departmentRes.data
         );
@@ -262,30 +263,32 @@ export function Students() {
     }
   };
 
-  // Show only programmes belonging to selected department
-  const filteredProgrammes = programmes.filter(
-    (programme) =>
-      String(programme.department) === String(formData.department)
-  );
+  const filteredProgrammes = programmes.filter((programme) => {
+  const deptId =
+    programme.department?.id ?? programme.department_id ?? programme.department;
+  return String(deptId) === String(formData.department);
+});
 
-  // Submit student details to Django
+  
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setSuccess('');
 
     setError("");
     setLoading(true);
 
     try {
       await axios.post(
-        `${API}/admin/create/student/`,
+        `${API}/accounts/admin/create/student/`,
         formData,
         {
           withCredentials: true
         }
       );
 
-      alert("Student added successfully!");
+     
       navigate("/admin/students");
+      setSuccess('Student Added Successfully');
 
     } catch (err) {
       console.error(err);
@@ -310,6 +313,9 @@ export function Students() {
 
   const labelStyle = "block text-sm font-medium text-gray-700 mb-1";
 
+  console.log("programmes:", programmes);
+console.log("selected department:", formData.department);
+
   return (
     <>
       <div className="min-h-screen bg-gray-100 p-6">
@@ -333,6 +339,14 @@ export function Students() {
             </div>
           )}
 
+
+
+
+{success && (
+    <div className="bg-green-100 text-green-700 p-3 rounded-lg mb-4">
+        {success}
+    </div>
+)}   
           <form onSubmit={handleSubmit} className="space-y-4">
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -412,15 +426,15 @@ export function Students() {
                   onChange={handleChange}
                   className={inputStyle}
                   required
-                  disabled={!formData.department}
+                  
                 >
                   <option value="">Select Programme</option>
 
-                  {filteredProgrammes.map((programme) => (
-                    <option key={programme.id} value={programme.id}>
-                      {programme.name}
-                    </option>
-                  ))}
+                  {programmes.map((programme) => (
+  <option key={programme.id} value={programme.id}>
+    {programme.name}
+  </option>
+))}
                 </select>
               </div>
 
