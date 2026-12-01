@@ -57,7 +57,10 @@ const handleSubmit = async (e) => {
 
   try{
     await axios.post(`${API}/academics/admin/create/programme/`,
-      formData
+      formData,
+      { withCredentials: true,
+        headers: {Authorization: `Bearer ${localStorage.getItem("access")}`}
+      }
     );
 
     setSuccess("Programme added successfully!");
@@ -202,7 +205,7 @@ export function Students() {
     first_name: "",
     last_name: "",
     email: "",
-    admission_number: "",
+   login_id: "",
     department: "",
     programme: "",
     current_year: "",
@@ -282,12 +285,13 @@ export function Students() {
         `${API}/accounts/admin/create/student/`,
         formData,
         {
-          withCredentials: true
+          withCredentials: true,
+         headers: {Authorization: `Bearer ${localStorage.getItem("access")}`}
         }
       );
 
      
-      navigate("/admin/students");
+    
       setSuccess('Student Added Successfully');
 
     } catch (err) {
@@ -388,11 +392,11 @@ console.log("selected department:", formData.department);
               </div>
 
               <div>
-                <label className={labelStyle}>Admission Number</label>
+                <label className={labelStyle}>Login ID</label>
                 <input
                   type="text"
-                  name="admission_number"
-                  value={formData.admission_number}
+                  name="login_id"
+                  value={formData.login_id}
                   onChange={handleChange}
                   className={inputStyle}
                   required
@@ -539,7 +543,8 @@ console.log("selected department:", formData.department);
         const response = await axios.get(
           `${API}/academics/departmentslist/`,
           {
-            withCredentials: true
+             withCredentials: true,
+            headers: {Authorization: `Bearer ${localStorage.getItem("access")}`}
           }
         );
 
@@ -577,9 +582,10 @@ console.log("selected department:", formData.department);
       await axios.post(
         `${API}/admin/create/lecturers/`,
         formData,
-        {
-          withCredentials: true
-        }
+       {
+         withCredentials: true,
+        headers :{Authorization: `Bearer ${localStorage.getItem("access")}`}
+       }
       );
 
       alert("Lecturer added successfully!");
