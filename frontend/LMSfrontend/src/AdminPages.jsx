@@ -528,13 +528,14 @@ console.log("selected department:", formData.department);
     first_name: "",
     last_name: "",
     email: "",
-    staff_number: "",
+    login_id: "",
     department: "",
     password: ""
   });
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
 
   // Fetch departments from Django
   useEffect(() => {
@@ -580,7 +581,7 @@ console.log("selected department:", formData.department);
 
     try {
       await axios.post(
-        `${API}/admin/create/lecturers/`,
+        `${API}/accounts/admin/create/lecturer/`,
         formData,
        {
          withCredentials: true,
@@ -588,9 +589,7 @@ console.log("selected department:", formData.department);
        }
       );
 
-      alert("Lecturer added successfully!");
-      navigate("/admin/lecturers");
-
+     setSuccess('Lecturer Added Successfully');
     } catch (err) {
       console.error(err);
 
@@ -635,6 +634,14 @@ console.log("selected department:", formData.department);
           </div>
         )}
 
+
+
+        {success && (
+    <div className="bg-green-100 text-green-700 p-3 rounded-lg mb-4">
+        {success}
+    </div>
+)}   
+
         <form onSubmit={handleSubmit} className="space-y-4">
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -676,11 +683,11 @@ console.log("selected department:", formData.department);
             </div>
 
             <div>
-              <label className={labelStyle}>Staff Number</label>
+              <label className={labelStyle}>Login ID</label>
               <input
                 type="text"
-                name="staff_number"
-                value={formData.staff_number}
+                name="login_id"
+                value={formData.login_id}
                 onChange={handleChange}
                 className={inputStyle}
                 required
