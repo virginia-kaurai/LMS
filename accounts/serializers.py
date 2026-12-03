@@ -64,3 +64,8 @@ class UserCreateSerailizer(serializers.ModelSerializer):
 
     def create(self,validated_data):
         return User.objects.create_user(**validated_data)
+
+class TotalLecturersSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = User
+        fields = ['id', 'first_name', 'last_name', 'login_id', 'email', 'role']    

@@ -84,5 +84,9 @@ class UpdateDeleteUnitView(APIView):
             return Response({'message':'unit deleted successfully'},status=status.HTTP_204_NO_CONTENT),
         except ProtectedError:
             return Response({'error':'Cannot delete a unit with an associated profile'},status=status.HTTP_409_CONFLICT)  
+class TotalUnitsView(APIView):
+   
 
-       
+    def get(self,request):
+        total_units=Units.objects.all().count()
+        return Response(total_units,status=status.HTTP_200_OK)

@@ -1,5 +1,7 @@
 from django.shortcuts import render
 from django.db import IntegrityError
+
+from academics.models import Activity
 from .permissions import IsLecturerOrAdmin
 
 from .permissions import IsLecturerOrAdmin
@@ -17,7 +19,11 @@ class CreateExamView(APIView):
         serializer.is_valid(raise_exception=True)
         try:
            
-                serializer.save()
+                exam=serializer.save()
+                Activity.objects.create(
+                     user=request.user,
+                        description=f"Created exam {exam.name}"
+                )
                 return Response(serializer.data, status=status.HTTP_201_CREATED)
         except Exception as e:
             return Response({'error': str(e)}, status=status.HTTP_400_BAD_REQUEST)

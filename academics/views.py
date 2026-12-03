@@ -7,7 +7,8 @@ from rest_framework.views import APIView
 from django.db.models import ProtectedError
 from rest_framework import status
 from django.shortcuts import get_object_or_404
-
+from .serializers import DepartmentSerializer, ProgrammeSerializer, StudentSerializer, RecentActivitySerializer
+from .models import Activity
 
 from .models import Programme, PromotionHistory, Student,Programme,Department
 from .serializers import DepartmentSerializer,ProgrammeSerializer, StudentSerializer
@@ -250,4 +251,12 @@ class StudentByClassFilterView(APIView):
           
 
         
-            
+class RecentActivityView(APIView):
+
+    permissionc_classes = [IsAdminUser]
+
+    def get(self,request):
+        activities = Activity.objects.order_by('created_at')[:10]
+        serializer=RecentActivitySerializer(activities, many=True)
+        return Response(serializer.data,status=status.HTTP_200_OK)
+

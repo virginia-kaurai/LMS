@@ -25,12 +25,6 @@ export function Dashboard() {
     passmark:0
   })
 
-const stats = [
-    { label: "Students", value: students.length },
-    { label: "Teachers", value: teachers.length },
-    { label: "Subjects", value: subjects.length },
-    { label: "Fees collected", value: "78%" },
-  ];
 
 const handleChange = (e) => {
     setformData({
@@ -64,8 +58,8 @@ useEffect(() =>{
     try{
       const [studentsRes,teachersRes,subjectRes] = await Promise.all([
         axios.get(`${API}/academics/Allstudents/`,{withCredentials:true}),
-        axios.get(`${API}/accounts/admin/lecturerslist/`,{withCredentials:true}),
-        axios.get(`${API}/academics/subjectlist/`,{withCredentials:true})
+        axios.get(`${API}/accounts/totallecturers/`,{withCredentials:true}),
+        axios.get(`${API}/units/totalunits/`,{withCredentials:true})
       ]);
       
       setStudents(studentsRes.data);
@@ -77,7 +71,13 @@ useEffect(() =>{
     }
   }
   fetchData();
-},[])
+},[]);
+const stats = [
+    { label: "Students", value: students?.length ?? 0 },
+    { label: "Teachers", value: teachers?.length ?? 0 },
+    { label: "Subjects", value: subjects?.length ?? 0 },
+    { label: "Fees collected", value: "78%" },
+  ];
 
 const handleSubmit = async (e) => {
  

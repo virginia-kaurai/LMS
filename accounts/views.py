@@ -13,6 +13,7 @@ from rest_framework_simplejwt.authentication import JWTAuthentication
 from django.shortcuts import get_object_or_404
 from django.contrib.auth import get_user_model
 from django.db.models import ProtectedError
+from academics.models import Activity
 
 
 class RegisterView(APIView):
@@ -134,7 +135,13 @@ class AdminCreateUserBase(APIView):
         serializer = UserCreateSerailizer(data=request.data)
         serializer.is_valid(raise_exception=True)
         try:
-            serializer.save(role=self.role)
+            with transaction.atomic():
+
+                user = serializer.save(role=self.role)
+            Activity.objects.create(
+                user=request.user,
+                description=f"Added {self.role.lower()} {user.first_name} {user.last_name}"
+            )
         except IntegrityError:
             return Response(
                 {"error": "User with this login_id already exists."},
@@ -143,10 +150,12 @@ class AdminCreateUserBase(APIView):
         return Response(serializer.data, status=status.HTTP_201_CREATED)
 class AdminCreateStudentView(AdminCreateUserBase):
     role = "STUDENT"
+    
 
 
 class AdminCreateLetcturerView(AdminCreateUserBase):
     role = "LECTURER"
+    
 
 
 class AdminDeleteUserView(APIView):
@@ -170,3 +179,12 @@ class AdminDeleteStudentView(AdminDeleteUserView):
 
 class AdminDeleteLecturerView(AdminDeleteUserView):
     role = "LECTURER"    
+
+
+
+class TotalLecturersView(APIView):
+    permission_classes = [IsAdmin]
+
+    def get(self,request):   
+        total_lecturers=User.objects.filter(role="LECTURER").count()
+        return Response({"total_lecturers": total_lecturers},status=status.HTTP_200_OK )
