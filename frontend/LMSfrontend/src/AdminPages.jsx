@@ -13,6 +13,9 @@ export function Dashboard() {
 
   const [success, setSuccess] = useState('');
   const [department,setDepartment]=useState([])
+  const[students,setStudents]=useState([])
+  const[teachers,setTeachers]=useState([])
+  const[subjects,setSubjects]=useState([])
   const[formData,setformData]=useState({
 
     department:"",
@@ -22,6 +25,12 @@ export function Dashboard() {
     passmark:0
   })
 
+const stats = [
+    { label: "Students", value: students.length },
+    { label: "Teachers", value: teachers.length },
+    { label: "Subjects", value: subjects.length },
+    { label: "Fees collected", value: "78%" },
+  ];
 
 const handleChange = (e) => {
     setformData({
@@ -49,6 +58,26 @@ useEffect(() => {
 },[]);
 
 
+
+useEffect(() =>{
+  const fetchData = async ()=>{
+    try{
+      const [studentsRes,teachersRes,subjectRes] = await Promise.all([
+        axios.get(`${API}/academics/Allstudents/`,{withCredentials:true}),
+        axios.get(`${API}/accounts/admin/lecturerslist/`,{withCredentials:true}),
+        axios.get(`${API}/academics/subjectlist/`,{withCredentials:true})
+      ]);
+      
+      setStudents(studentsRes.data);
+      setTeachers(teachersRes.data);
+      setSubjects(subjectRes.data);
+    }
+    catch(error){
+      console.log(error);
+    }
+  }
+  fetchData();
+},[])
 
 const handleSubmit = async (e) => {
  
@@ -81,11 +110,13 @@ const handleSubmit = async (e) => {
     <>
       <Title sub="Overview of the school">Dashboard</Title>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Stat label="Students" value="412" />
-        <Stat label="Teachers" value="28" />
-        <Stat label="Classes" value="14" />
-        <Stat label="Fees collected" value="78%" />
+        {stats.map((stat, index) => (
+          <Stat key={index} label={stat.label} value={stat.value} />
+        ))}
       </div>
+
+
+
 
       <h1>adding a new programme </h1>
 

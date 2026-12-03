@@ -1,5 +1,5 @@
 from django.urls import path
-from .views import ExecutePromotionView,PreviewPromotionView,ProgrammeListView,DepartmentListView,CreateProgrammeView,DeleteProgrammeView,ProgrammesView
+from .views import ExecutePromotionView,PreviewPromotionView,ProgrammeListView,DepartmentListView,CreateProgrammeView,DeleteProgrammeView,ProgrammesView,StudentByClassFilterView,AllStudentsListView
 
 urlpatterns = [
     path("promotion/execute/", ExecutePromotionView.as_view(), name="execute_promotion"),
@@ -7,6 +7,8 @@ urlpatterns = [
     path("programmelist/", ProgrammesView.as_view(), name="programme_list"),
     path("departmentslist/",DepartmentListView.as_view(),name="departmentlist"),
     path("admin/create/programme/" ,CreateProgrammeView.as_view(),name="create_programme"),
-    path("admin/delete/programme/",DeleteProgrammeView.as_view(),name="delete_programme")
+    path("admin/delete/programme/",DeleteProgrammeView.as_view(),name="delete_programme"),
+    path("Allstudents/",AllStudentsListView.as_view(),name="all_students"),
+    path("students/filter/",StudentByClassFilterView.as_view(),name="filter_students"),
 
 ]
