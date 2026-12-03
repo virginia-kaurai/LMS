@@ -10,7 +10,7 @@ from django.shortcuts import get_object_or_404
 
 
 from .models import Programme, PromotionHistory, Student,Programme,Department
-from .serializers import DepartmentSerializer,ProgrammeSerializer
+from .serializers import DepartmentSerializer,ProgrammeSerializer, StudentSerializer
 
 
 def next_programme_for(current):
@@ -227,3 +227,27 @@ class ProgrammesView(APIView):
         serializer = ProgrammeSerializer(programmes, many=True)
 
         return Response(serializer.data, status=status.HTTP_200_OK)
+
+
+class AllStudentsListView(APIView):
+
+    def get(self,request):
+        students=Student.objects.all()
+        serializer=StudentSerializer(students,many=True)
+
+        return Response(serializer.data,status=status.HTTP_200_OK)
+
+class StudentByClassFilterView(APIView):
+
+    def get(self,request):
+        students=Student.objects.all()
+        class_name=request.query_params.get("class_name")
+        if class_name:
+            students=Student.objects.filter(class_name=class_name)
+        serializer=StudentSerializer(students,many=True)    
+        return Response(serializer.data,status=status.HTTP_200_OK)    
+            
+          
+
+        
+            
