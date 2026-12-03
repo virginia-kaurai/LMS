@@ -34,6 +34,9 @@ class UserManager(BaseUserManager):
             **extra_fields
         )
 
+
+
+
 class User(AbstractUser):
     ROLE_CHOICES = [
         ('student', 'Student'),
@@ -71,7 +74,7 @@ class StudentProfile(models.Model):
     programme = models.ForeignKey(
         Programme,
         on_delete=models.PROTECT,
-        related_name="students"
+        related_name="students_user_profile"
     )
 
     current_year = models.PositiveIntegerField(

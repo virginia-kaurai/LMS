@@ -1,5 +1,5 @@
 from rest_framework import serializers
-from .models import Department,Programme
+from .models import Department,Programme, Student
 
 class DepartmentSerializer(serializers.ModelSerializer):
     class Meta:
@@ -11,3 +11,7 @@ class ProgrammeSerializer(serializers.ModelSerializer):
         model=Programme
         fields="__all__"
 
+class StudentSerializer(serializers.ModelSerializer):
+    class Meta:
+        model=Student
+        fields="__all__"

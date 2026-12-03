@@ -1,6 +1,7 @@
 from django.db import models
+from django.conf import settings
 
-# Create your models here.
+
 
 class School(models.Model):
     name = models.CharField(max_length=200)
@@ -40,15 +41,44 @@ class Programme(models.Model):
     def __str__(self):
         return self.name
 
+class Classroom(models.Model):
+    name = models.CharField(max_length=100)
+    programme = models.ForeignKey(Programme, on_delete=models.CASCADE, related_name="classrooms")
+    year = models.PositiveIntegerField()
 
+
+    class Meta:
+        unique_together = ("programme", "year", "name")
+
+    def __str__(self):
+        return f"{self.name} - {self.programme.name} - Year {self.year}"        
 
 class Student(models.Model):
-    first_name = models.CharField(max_length=100)    # your existing fields
+    first_name = models.CharField(max_length=100)    
     last_name = models.CharField(max_length=100)
-    programme = models.ForeignKey(                   # already there (confirm it exists)
+    programme = models.ForeignKey(                  
         "academics.Programme", on_delete=models.PROTECT
     )
-    is_graduated = models.BooleanField(default=False)  # ADD
+    is_graduated = models.BooleanField(default=False)  
+    user = models.OneToOneField(
+            settings.AUTH_USER_MODEL,
+            on_delete=models.CASCADE,
+            related_name="students",
+            null=True,
+            blank=True
+        )   
+    login_id=models.CharField(max_length=50, unique=True, null=True, blank=True) 
+    gender = models.CharField(max_length=10,null=True,blank=True)
+    
+    date_of_birth = models.DateField(null=True, blank=True)
+    
+    class_name = models.ForeignKey(
+        Classroom,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="students"
+    )
 
     def __str__(self):
         return f"{self.first_name} {self.last_name}"       
@@ -78,3 +108,4 @@ class PromotionHistory(models.Model):
             models.UniqueConstraint(fields=["student", "academic_year"],
                                     name="one_promotion_per_student_year")
         ]
+
