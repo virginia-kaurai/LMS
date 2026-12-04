@@ -404,7 +404,20 @@ export function Students() {
 console.log("selected department:", formData.department);
 
   return (
+
+
     <>
+
+         <div>
+          <label>Search Students</label>
+          <input></input>
+
+
+
+
+
+
+        </div>
       <div className="min-h-screen bg-gray-100 p-6">
 
         <div className="max-w-3xl mx-auto bg-white rounded-lg shadow-sm p-6">
@@ -582,6 +595,8 @@ console.log("selected department:", formData.department);
         </div>
 
       </div>
+
+
 
       <Title sub="All enrolled students">Students</Title>
       <Table
