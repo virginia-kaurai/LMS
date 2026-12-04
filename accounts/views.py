@@ -1,5 +1,5 @@
 from django.shortcuts import render
-from django.db import  IntegrityError
+from django.db import  IntegrityError,transaction
 from .models import User
 from rest_framework.views import APIView
 from rest_framework.permissions import IsAuthenticated
@@ -137,10 +137,10 @@ class AdminCreateUserBase(APIView):
         try:
             with transaction.atomic():
 
-                user = serializer.save(role=self.role)
+                performed_by = serializer.save(role=self.role)
             Activity.objects.create(
-                user=request.user,
-                description=f"Added {self.role.lower()} {user.first_name} {user.last_name}"
+                performed_by=request.user,
+                description=f"Added {self.role.lower()} {performed_by.first_name} {performed_by.last_name}"
             )
         except IntegrityError:
             return Response(

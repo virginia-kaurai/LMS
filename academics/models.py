@@ -119,7 +119,7 @@ class Activity(models.Model):
         null=True
     )
 
-    descrription=models.TextField()
+    description=models.TextField()
     created_at=models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
