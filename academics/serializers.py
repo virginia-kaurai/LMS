@@ -19,4 +19,9 @@ class StudentSerializer(serializers.ModelSerializer):
 class RecentActivitySerializer(serializers.ModelSerializer):
     class Meta:
         model=Activity
-        fields="__all__"        
+        fields="__all__"  
+    def get_performed_by_name(self, obj):
+        u = obj.performed_by
+        if not u:
+            return "System"
+        return f"{u.first_name} {u.last_name}".strip() or u.login_id          

@@ -13,6 +13,7 @@ export function Dashboard() {
 
   const [success, setSuccess] = useState('');
   const [department,setDepartment]=useState([])
+  const [recentActivity, setRecentActivity] = useState([]);
   const[students,setStudents]=useState([])
   const[teachers,setTeachers]=useState([])
   const[subjects,setSubjects]=useState([])
@@ -78,6 +79,30 @@ const stats = [
     { label: "Subjects", value: subjects?.length ?? 0 },
     { label: "Fees collected", value: "78%" },
   ];
+
+
+  useEffect(() => {
+  axios
+    .get(`${API}/academics/recentactivity/`, {   // use your real URL
+      withCredentials: true,
+      headers: { Authorization: `Bearer ${localStorage.getItem("access")}` },
+    })
+    .then((res) => setRecentActivity(res.data.results || res.data))
+    .catch((err) => console.log(err));
+}, []);
+
+
+const toRow = (a) => ({
+  id: a.id,
+  title: a.description,
+  subtitle: `by ${a.performed_by_name}`,
+  tag: new Date(a.created_at).toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "short",
+  }),
+});
+
+const rows = recentActivity.map(toRow);
 
 const handleSubmit = async (e) => {
  
@@ -215,6 +240,33 @@ const handleSubmit = async (e) => {
     </button>
 
 </form>
+
+<div className="mt-8 rounded-2xl bg-white p-5 shadow-sm">
+  <h2 className="border-b border-slate-200 pb-4 text-lg font-semibold text-slate-900">
+    Recent Activity
+  </h2>
+
+  {rows.length === 0 ? (
+    <p className="pt-4 text-sm text-slate-500">No recent activity</p>
+  ) : (
+    <ul className="space-y-4 pt-4">
+      {rows.map((r) => (
+        <li key={r.id} className="flex items-center justify-between">
+          <div>
+            <p className="text-slate-800">{r.title}</p>
+            {r.subtitle && <p className="text-xs text-slate-500">{r.subtitle}</p>}
+          </div>
+          {r.tag && (
+            <span className="rounded-full bg-sky-100 px-3 py-0.5 text-xs text-sky-600">
+              {r.tag}
+            </span>
+          )}
+        </li>
+      ))}
+    </ul>
+  )}
+</div>
+
 
     </>
   )

@@ -246,11 +246,23 @@ class StudentByClassFilterView(APIView):
         if class_name:
             students=Student.objects.filter(class_name=class_name)
         serializer=StudentSerializer(students,many=True)    
-        return Response(serializer.data,status=status.HTTP_200_OK)    
-            
-          
+        return Response(serializer.data,status=status.HTTP_200_OK)   
 
+class StudentDetailView(APIView):
+
+    permission_classes = [IsAdminUser]
+
+    def get(self,request,pk):
+        student=get_object_or_404(Student,pk=pk)
+        serializer=StudentSerializer(student)
+        return Response(serializer.data,status=status.HTTP_200_OK)
+
+    def delete(self,request,pk):
+        student=get_object_or_404(Student,pk=pk)
         
+        student.delete()
+        return Response({"message": "Student deleted successfully"}, status=status.HTTP_200_OK)
+
 class RecentActivityView(APIView):
 
     permissionc_classes = [IsAdminUser]
