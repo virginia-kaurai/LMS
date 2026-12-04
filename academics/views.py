@@ -283,3 +283,13 @@ class RecentActivityView(APIView):
         serializer=RecentActivitySerializer(activities, many=True)
         return Response(serializer.data,status=status.HTTP_200_OK)
 
+class SearchStudentByNameView(APIView):
+
+    permission_classes= [IsAdminUser]
+
+    def get(self,request):
+
+        name=request.query_params.get('name','')
+        student=Student.objects.filter(first_name__icontains=name)
+        serializer=StudentSerializer(student,many=True)
+        return Response(serializer.data,status=status.HTTP_200_OK)
