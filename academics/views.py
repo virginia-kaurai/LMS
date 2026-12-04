@@ -9,6 +9,7 @@ from rest_framework import status
 from django.shortcuts import get_object_or_404
 from .serializers import DepartmentSerializer, ProgrammeSerializer, StudentSerializer, RecentActivitySerializer
 from .models import Activity
+from .permissions import IsAdminUser
 
 from .models import Programme, PromotionHistory, Student,Programme,Department
 from .serializers import DepartmentSerializer,ProgrammeSerializer, StudentSerializer
@@ -262,6 +263,16 @@ class StudentDetailView(APIView):
         
         student.delete()
         return Response({"message": "Student deleted successfully"}, status=status.HTTP_200_OK)
+class UpdateStudentView(APIView):
+
+    permission_classes= [IsAdminUser]
+
+    def put(sel,request,id):
+        student=get_object_or_404(student ,pk=id)
+        serializer=StudentSerializer(student,data=request.data)    
+        serializer.is_valid(raise_exception=True)
+        return Response(serializer.data,status=status.HTTP_200_OK)
+
 
 class RecentActivityView(APIView):
 
