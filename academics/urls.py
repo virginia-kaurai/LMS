@@ -13,6 +13,10 @@ urlpatterns = [
     path("recentactivity/",RecentActivityView.as_view(),name="recent_activity"),
     path("studentdetail/<int:pk>/", StudentDetailView.as_view(), name="student_detail"),
     path("programmes/", ProgrammeListView.as_view(), name="programme_list"),
-    path("search/students/", SearchStudentByNameView.as_view(), name="search_students")
+    path("search/students/", SearchStudentByNameView.as_view(), name="search_students"),
+     path("teachers/students/class/<int:class_id>/",StudentByClassFilterView.as_view(),name="filter_students"),
+       path("teachers/studentdetail/<int:pk>/", StudentDetailView.as_view(), name="student_detail"),
+        path("teachers/search/students/", SearchStudentByNameView.as_view(), name="search_students"),
+
 
 ]

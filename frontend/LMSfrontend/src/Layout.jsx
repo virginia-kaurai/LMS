@@ -20,6 +20,13 @@ const menus = {
     ['/lecturer/classes', 'My Classes'],
     ['/lecturer/grades', 'Grades'],
     ['/lecturer/attendance', 'Attendance'],
+    ['/lecturer/examinations', 'Examinations'],
+    ['/lecturer/reading-materials', 'Reading Materials'],
+    ['/lecturer/timetable', 'Timetable'],
+    ['/lecturer/profile', 'Profile'],
+    ['/lecturer/students', 'Students'],
+    ['/lecturer/subjects', 'Subjects'],
+
   ],
   student: [
     ['/student', 'Dashboard'],

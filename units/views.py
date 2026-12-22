@@ -90,3 +90,10 @@ class TotalUnitsView(APIView):
     def get(self,request):
         total_units=Units.objects.all().count()
         return Response(total_units,status=status.HTTP_200_OK)
+
+class UnitsListView(APIView):
+
+    def get(self,request):
+        units=Units.objects.all()
+        serializer=UnitSerializer(units,many=True)
+        return Response(serializer.data,status=status.HTTP_200_OK)    

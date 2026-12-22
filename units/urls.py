@@ -7,5 +7,6 @@ urlpatterns = [
     path('unenroll/', views.UnEnrollCourseView.as_view(), name='unenroll_unit'),
     
     path('totalunits/', views.TotalUnitsView.as_view(), name='total_units'),
+    path('unitslist/',views.UnitsListView.as_view(),name='units_list')
 ]
  

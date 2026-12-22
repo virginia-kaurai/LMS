@@ -37,6 +37,10 @@ export default function App() {
         <Route path="classes" element={<Teacher.MyClasses />} />
         <Route path="grades" element={<Teacher.Grades />} />
         <Route path="attendance" element={<Teacher.Attendance />} />
+        <Route path="examinations" element={<Teacher.Examinations />} />
+        <Route path="reading-materials" element={<Teacher.ReadingMaterials />} />
+        <Route path="timetable" element={<Teacher.Timetable />} />
+        <Route path="profile" element={<Teacher.Profile />} />
       </Route>
 
       <Route path="/student" element={<Layout role="student" />}>
