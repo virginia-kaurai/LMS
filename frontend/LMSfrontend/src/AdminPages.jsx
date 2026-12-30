@@ -1087,3 +1087,59 @@ export function Promotion() {
     </div>
   );
 }
+
+
+export function AssignClasses(){
+const [lecturers, setLecturers] = useState([]);
+const [units, setUnits] = useState([]);
+const [classrooms, setClassrooms] = useState([]);
+
+
+
+//function to fetch data to be used on creating an assignmnet
+useEffect(() => {
+
+const fetchAssignmentData =async () =>{
+
+  try{
+
+    const[lecturersRes, unitsRes, classroomRes]=
+       await Promise.all([
+         axios.get("/accounts/lecturers/"),
+                    axios.get("/accounts/units/"),
+                    axios.get("/accounts/classrooms/")
+       ]);
+
+       setLecturers(lecturersRes.data)
+       setUnits(unitsRes.data)
+       setClassrooms(classroomRes.data)
+
+
+  }
+  catch(error){
+
+console.log(error)
+  }
+};
+
+
+fetchAssignmentData();
+} ,[])
+
+
+//function to handle the submission of data from the form
+
+
+
+
+  return(
+
+    <>
+    <h1>adding a class Assignmnet</h1>
+    <form>
+
+    </form>
+    
+    </>
+  )
+}
