@@ -6,7 +6,7 @@ from rest_framework.permissions import IsAuthenticated
 from .permissions import IsAdmin
 from rest_framework import status
 from rest_framework.response import Response
-from .serializers import UserSerializer,UserCreateSerailizer
+from .serializers import UserSerializer,UserCreateSerailizer,ClassAssignmentSerializer
 from django.contrib.auth import authenticate, get_user_model
 from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.authentication import JWTAuthentication
@@ -188,3 +188,14 @@ class TotalLecturersView(APIView):
     def get(self,request):   
         total_lecturers=User.objects.filter(role="LECTURER").count()
         return Response({"total_lecturers": total_lecturers},status=status.HTTP_200_OK )
+
+class CreateClassAssignment(APIView):
+   
+    def post(self, request):
+        serializer =ClassAssignmentSerializer(data=request.data)
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data, status=status.HTTP_201_CREATED)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+    
+

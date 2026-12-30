@@ -25,3 +25,4 @@ class RecentActivitySerializer(serializers.ModelSerializer):
         if not u:
             return "System"
         return f"{u.first_name} {u.last_name}".strip() or u.login_id          
+

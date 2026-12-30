@@ -9,4 +9,5 @@ urlpatterns = [
     path('admin/create/student/', views.AdminCreateStudentView.as_view()),
     path('admin/create/lecturer/', views.AdminCreateLetcturerView.as_view()),
     path('totallecturers/',views.TotalLecturersView.as_view(),name='total_lecturers'),
+    path('assignclasses/' ,views.CreateClassAssignment.as_view(),name="assign classes")
 ]
