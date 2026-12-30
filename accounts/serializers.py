@@ -1,7 +1,7 @@
 from rest_framework import serializers
 from django.contrib.auth.password_validation import validate_password
 from .models import User
-from academics.models import TeachingAssignment
+from accounts.models import TeachingAssignment
 
 class UserSerializer(serializers.ModelSerializer):
     password = serializers.CharField(write_only = True)
@@ -70,7 +70,7 @@ class TotalLecturersSerializer(serializers.ModelSerializer):
         model = User
         fields = ['id', 'first_name', 'last_name', 'login_id', 'email', 'role']    
 
-class ClassAssignmentSerializer(serializers.Serializer):
+class ClassAssignmentSerializer(serializers.ModelSerializer):
     class Meta:
-        model=TeachingAssignment
-        fields= '__all__'        
+        model = TeachingAssignment
+        fields = '__all__'

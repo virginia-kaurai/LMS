@@ -1,7 +1,8 @@
 from django.db import models
 from django.contrib.auth.models import AbstractUser , BaseUserManager
 from django.conf import settings
-from academics.models import Programme, Department
+from academics.models import Programme, Department,Classroom
+from units.models import Units,AcademicYear
 
 
 class UserManager(BaseUserManager):
@@ -102,3 +103,48 @@ class LecturerProfile(models.Model):
 
     def __str__(self):
         return self.user.login_id
+
+class TeachingAssignment(models.Model):
+    lecturer = models.ForeignKey(
+        "accounts.LecturerProfile",
+        on_delete=models.PROTECT,
+        related_name="teaching_assignments"
+    )
+
+    unit = models.ForeignKey(
+        Units,
+        on_delete=models.PROTECT,
+        related_name="teaching_assignments"
+    )
+
+    classroom = models.ForeignKey(
+        Classroom,
+        on_delete=models.PROTECT,
+        related_name="teaching_assignments"
+    )
+
+    academic_year = models.ForeignKey(
+        AcademicYear,
+        on_delete=models.PROTECT,
+        related_name="teaching_assignments"
+    )
+
+    is_active = models.BooleanField(default=True)
+
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["unit", "classroom", "academic_year"],
+                name="unique_unit_class_year_assignment"
+            )
+        ]
+
+    def __str__(self):
+        return (
+            f"{self.lecturer.user.login_id} - "
+            f"{self.unit.name} - {self.classroom.name}"
+        )
+
+    
